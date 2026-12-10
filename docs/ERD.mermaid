@@ -1,0 +1,80 @@
+erDiagram
+    USERS ||--o{ PETS : "owns"
+    USERS ||--o{ VET_AVAILABILITY : "defines"
+    USERS ||--o{ APPOINTMENTS : "examines"
+    PETS ||--o{ APPOINTMENTS : "has"
+    APPOINTMENTS ||--o| VISIT_RECORDS : "generates"
+    PETS ||--o{ VACCINATIONS : "receives"
+    VACCINE_TYPES ||--o{ VACCINATIONS : "defines"
+    VISIT_RECORDS o|--o{ VACCINATIONS : "includes"
+
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar password_hash
+        varchar full_name
+        varchar role
+        timestamptz created_at
+    }
+
+    PETS {
+        bigint id PK
+        bigint owner_id FK
+        varchar name
+        varchar species
+        varchar breed
+        date birth_date
+        varchar microchip_number "Partial Unique Index"
+        timestamptz created_at
+    }
+
+    VET_AVAILABILITY {
+        bigint id PK
+        bigint vet_id FK
+        smallint day_of_week
+        time start_time
+        time end_time
+    }
+
+    APPOINTMENTS {
+        bigint id PK
+        bigint pet_id FK
+        bigint vet_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        varchar type
+        varchar status
+        varchar reason
+        timestamptz created_at
+        bigint version
+    }
+
+    VISIT_RECORDS {
+        bigint id PK
+        bigint appointment_id FK "UK"
+        text diagnosis
+        text notes
+        text treatment
+        timestamptz created_at
+    }
+
+    VACCINE_TYPES {
+        bigint id PK
+        varchar code UK
+        varchar name
+        integer min_interval_days
+    }
+
+    VACCINATIONS {
+        bigint id PK
+        bigint pet_id FK
+        bigint vaccine_type_id FK
+        bigint visit_record_id FK
+        date administered_on
+        integer min_interval_days
+        date next_due_on "Generated"
+        varchar registry_status
+        varchar registry_reference
+        uuid registry_request_id UK
+        timestamptz created_at
+    }
